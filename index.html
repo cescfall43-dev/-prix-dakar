@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prix Dakar — Comparateur de prix des marchés</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#f5f5f5;max-width:480px;margin:0 auto;padding:16px}
+.header{background:#CC0000;padding:16px;border-radius:12px 12px 0 0;margin-bottom:16px}
+.header h1{color:white;font-size:20px;font-weight:600;margin:0 0 2px}
+.header p{color:rgba(255,255,255,0.85);font-size:13px;margin:0}
+.search-bar{display:flex;gap:8px;margin-bottom:14px}
+.search-bar input{flex:1;border:1px solid #ddd;border-radius:8px;padding:10px 12px;font-size:14px;background:white}
+.search-bar button{background:#CC0000;color:white;border:none;border-radius:8px;padding:10px 16px;font-size:13px;font-weight:600;cursor:pointer}
+.cats{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px;padding-bottom:4px}
+.cat-btn{background:white;border:1px solid #ddd;border-radius:20px;padding:6px 14px;font-size:12px;color:#666;cursor:pointer;white-space:nowrap}
+.cat-btn.active{background:#CC0000;color:white;border-color:#CC0000}
+.product-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.product-card{background:white;border:1px solid #eee;border-radius:12px;overflow:hidden;cursor:pointer}
+.product-card.selected{border:2px solid #CC0000}
+.product-emoji{background:#f9f9f9;padding:16px;text-align:center;font-size:32px}
+.product-info{padding:10px}
+.product-info h4{font-size:13px;font-weight:600;color:#222;margin:0 0 4px}
+.best-price{font-size:12px;color:#0F6E56;font-weight:600}
+.price-range{font-size:11px;color:#888}
+.compare-section{background:white;border:1px solid #eee;border-radius:12px;padding:14px;margin-bottom:16px}
+.compare-section h3{font-size:14px;font-weight:600;color:#222;margin:0 0 12px}
+.market-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.market-name{font-size:13px;color:#222;width:110px;flex-shrink:0}
+.price-bar-wrap{flex:1}
+.price-bar{height:8px;border-radius:4px}
+.bar-best{background:#0F6E56}
+.bar-mid{background:#854F0B}
+.bar-high{background:#993C1D}
+.market-price{font-size:13px;font-weight:600;color:#222;width:100px;text-align:right;flex-shrink:0}
+.best-badge{font-size:10px;background:#E1F5EE;color:#0F6E56;padding:2px 6px;border-radius:6px;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.stat{background:#f0f0f0;border-radius:8px;padding:10px;text-align:center}
+.stat .val{font-size:18px;font-weight:600;color:#222}
+.stat .lbl{font-size:11px;color:#666;margin-top:2px}
+.commission-box{background:#FAEEDA;border:1px solid #EF9F27;border-radius:12px;padding:14px;margin-bottom:16px}
+.commission-box h3{font-size:14px;font-weight:600;color:#854F0B;margin:0 0 6px}
+.commission-box p{font-size:12px;color:#854F0B;margin:0;line-height:1.6}
+.footer{text-align:center;padding:16px;color:#888;font-size:12px}
+.footer strong{color:#CC0000}
+.whatsapp-btn{display:block;background:#25D366;color:white;text-align:center;padding:14px;border-radius:12px;font-size:15px;font-weight:600;text-decoration:none;margin-bottom:16px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Prix Dakar</h1>
+  <p>Comparez les prix dans tous les marchés de Dakar</p>
+</div>
+
+<div class="search-bar">
+  <input type="text" placeholder="Rechercher un produit..." id="searchInput" oninput="filterProducts()" />
+  <button onclick="filterProducts()">Chercher</button>
+</div>
+
+<div class="cats">
+  <button class="cat-btn active" onclick="setCategory(this,'tous')">Tous</button>
+  <button class="cat-btn" onclick="setCategory(this,'légumes')">Légumes</button>
+  <button class="cat-btn" onclick="setCategory(this,'viande')">Viande</button>
+  <button class="cat-btn" onclick="setCategory(this,'poisson')">Poisson</button>
+  <button class="cat-btn" onclick="setCategory(this,'fruits')">Fruits</button>
+  <button class="cat-btn" onclick="setCategory(this,'épices')">Épices</button>
+</div>
+
+<div class="product-grid" id="productGrid"></div>
+
+<div class="compare-section" id="compareSection">
+  <h3 id="compareTitle">Sélectionnez un produit</h3>
+  <div id="marketPrices"></div>
+</div>
+
+<div class="stats">
+  <div class="stat">
+    <div class="val" id="statProduits">8</div>
+    <div class="lbl">Produits</div>
+  </div>
+  <div class="stat">
+    <div class="val">5</div>
+    <div class="lbl">Marchés</div>
+  </div>
+  <div class="stat">
+    <div class="val" id="statEconomie">0 F</div>
+    <div class="lbl">Économie possible</div>
+  </div>
+</div>
+
+<a class="whatsapp-btn" href="https://wa.me/221763057772">
+  Contacter le gérant sur WhatsApp
+</a>
+
+<div class="commission-box">
+  <h3>Commerçants — Mettez vos prix en avant !</h3>
+  <p>
+    Apparaissez en premier dans les résultats pour seulement <strong>5 000 FCFA/mois</strong>.<br>
+    Contactez-nous sur WhatsApp : <strong>76 305 77 72</strong>
+  </p>
+</div>
+
+<div class="footer">
+  <p>Application créée par <strong>FGM Shopping</strong> — Dakar, Sénégal</p>
+</div>
+
+<script>
+const products = [
+  {name:"Riz local",emoji:"🌾",cat:"légumes",prices:{Sandaga:650,Tilène:600,HLM:625,Colobane:580,Kermel:700},unit:"kg"},
+  {name:"Tomates",emoji:"🍅",cat:"légumes",prices:{Sandaga:300,Tilène:250,HLM:280,Colobane:240,Kermel:350},unit:"kg"},
+  {name:"Poulet",emoji:"🍗",cat:"viande",prices:{Sandaga:2800,Tilène:2600,HLM:2700,Colobane:2500,Kermel:3200},unit:"kg"},
+  {name:"Thiof",emoji:"🐟",cat:"poisson",prices:{Sandaga:4500,Tilène:4200,HLM:4800,Colobane:4000,Kermel:5000},unit:"kg"},
+  {name:"Mangues",emoji:"🥭",cat:"fruits",prices:{Sandaga:400,Tilène:350,HLM:380,Colobane:320,Kermel:450},unit:"kg"},
+  {name:"Oignons",emoji:"🧅",cat:"légumes",prices:{Sandaga:250,Tilène:220,HLM:240,Colobane:200,Kermel:280},unit:"kg"},
+  {name:"Agneau",emoji:"🥩",cat:"viande",prices:{Sandaga:3500,Tilène:3200,HLM:3400,Colobane:3000,Kermel:4000},unit:"kg"},
+  {name:"Piment",emoji:"🌶️",cat:"épices",prices:{Sandaga:500,Tilène:450,HLM:480,Colobane:420,Kermel:600},unit:"100g"},
+];
+
+let selected = null;
+let currentCat = 'tous';
+
+function getBest(prices){ return Math.min(...Object.values(prices)); }
+function getWorst(prices){ return Math.max(...Object.values(prices)); }
+
+function renderProducts(){
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const grid = document.getElementById('productGrid');
+  const filtered = products.filter(p =>
+    (currentCat==='tous' || p.cat===currentCat) &&
+    p.name.toLowerCase().includes(q)
+  );
+  grid.innerHTML = filtered.map((p,i)=>`
+    <div class="product-card ${selected===p?'selected':''}" onclick="selectProduct(${products.indexOf(p)})">
+      <div class="product-emoji">${p.emoji}</div>
+      <div class="product-info">
+        <h4>${p.name}</h4>
+        <div class="best-price">Dès ${getBest(p.prices).toLocaleString()} FCFA/${p.unit}</div>
+        <div class="price-range">Max: ${getWorst(p.prices).toLocaleString()} FCFA</div>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('statProduits').textContent = filtered.length;
+}
+
+function selectProduct(idx){
+  selected = products[idx];
+  const prices = selected.prices;
+  const best = getBest(prices);
+  const worst = getWorst(prices);
+  const diff = worst - best;
+  document.getElementById('compareTitle').textContent = selected.emoji+' '+selected.name+' — prix par '+selected.unit;
+  document.getElementById('statEconomie').textContent = diff.toLocaleString()+' F';
+  const markets = Object.entries(prices).sort((a,b)=>a[1]-b[1]);
+  document.getElementById('marketPrices').innerHTML = markets.map(([m,p],i)=>{
+    const pct = Math.round(((p-best)/(worst-best||1))*70+15);
+    const cls = i===0?'bar-best':i===markets.length-1?'bar-high':'bar-mid';
+    return '<div class="market-row"><div class="market-name">'+m+'</div><div class="price-bar-wrap"><div class="price-bar '+cls+'" style="width:'+pct+'%"></div></div><div class="market-price">'+p.toLocaleString()+' FCFA '+(i===0?'<span class="best-badge">Moins cher</span>':'')+'</div></div>';
+  }).join('');
+  renderProducts();
+}
+
+function setCategory(btn, cat){
+  document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  currentCat = cat;
+  renderProducts();
+}
+
+function filterProducts(){ renderProducts(); }
+
+renderProducts();
+selectProduct(0);
+</script>
+</body>
+</html>
+Mon application Prix Dakar
